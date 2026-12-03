@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Activity 2 – Digital Forensics Laboratory Instruction – Rawan Osama Elalfy</title><meta name="description" content="Activity 2: Digital forensics laboratory instruction on disk and file system forensics."><link rel="icon" href="data:,"><link rel="stylesheet" href="assets/style.css"></head><body><a class="skip" href="#main">Skip to main content</a><header><nav aria-label="Main"><a href="index.html">Home</a><a href="activity1.html">Activity 1</a><a aria-current="page" href="activity2.html">Activity 2</a><a href="activity3.html">Activity 3</a><a href="activity4.html">Activity 4</a><a href="index.html#rubrics">Rubrics</a><a href="index.html#refs">References</a><a href="compliance.html">Compliance</a></nav></header><main id="main"><a class="back" href="index.html">← Back to Home</a>
+<section id="a2"><h1>Activity 2 – Digital Forensics Laboratory Instruction</h1><div class="w"><table><tr><th scope="row">Faculty / Department</th><td>Faculty of Artificial Intelligence / Cybersecurity Department</td></tr><tr><th scope="row">Course</th><td>Digital Forensics</td></tr><tr><th scope="row">Activity</th><td>Activity 2: Digital Forensics Laboratory Instruction</td></tr><tr><th scope="row">Prepared by</th><td>Rawan Osama Elalfy</td></tr><tr><th scope="row">Student ID</th><td>Provided in the private submission copy</td></tr><tr><th scope="row">Instructor</th><td>Ali Allam</td></tr><tr><th scope="row">Declaration</th><td>I confirm that this submission represents my own academic work. All external resources, references, datasets, and tools used have been appropriately acknowledged. Student signature: PENDING (sign the printed submission).</td></tr><tr><th scope="row">Submission</th><td>Individual (the handbook allows teams; adapted to one student)</td></tr></table></div><p><a href="reports/Activity2_Report.pdf">Download PDF report</a></p>
+
+
+<h2>Report: Digital Forensics Laboratory Instruction</h2>
+<p>Report title: <em>Digital Forensics Laboratory Instruction</em>. Individual submission (handbook mode is teams, adapted). Status: <span class="tag ok">Manual written</span> <span class="tag">Execution, screenshots, results and peer testing PENDING</span></p>
+<h3>1. Laboratory Overview</h3>
+<p><strong>Title:</strong> Disk and File System Forensics: Identifying Possible Copying of Confidential Files to External Storage. <strong>Objective:</strong> examine a provided forensic disk image to find potentially relevant files, timestamps, deleted files and device artifacts that support or refute the investigation hypothesis, while preserving integrity.</p>
+<h3>2. Learning Objectives</h3>
+<ul><li>Select and justify tools for disk and file system examination.</li><li>Configure a controlled, isolated examination environment.</li><li>Verify evidence integrity with hashes before and after examination.</li><li>Identify partitions, file systems, allocated and deleted files.</li><li>Build a timeline from file system timestamps and interpret it carefully.</li><li>Document and verify results reproducibly.</li></ul>
+<h3>3. Investigation Scenario</h3>
+<p>A company suspects that an employee copied confidential files to an external storage device before leaving. You examine a provided disk image of the employee's workstation (hypothetical case) to find relevant files, access timestamps, deleted files and other artifacts that may support or refute this hypothesis. Findings must not exceed what the evidence shows.</p>
+<h3>4. Required Hardware and Software</h3>
+<div class="w"><table><tr><th scope="col">Item</th><th scope="col">Requirement (proposed)</th></tr>
+<tr><td>Hardware</td><td>Computer with virtualization support, 4 or more CPU cores, 8 to 16 GB RAM, free disk space of at least twice the image size plus 20 GB</td></tr>
+<tr><td>Operating system</td><td>SIFT Workstation virtual machine, or Windows 10/11 for Autopsy and FTK Imager</td></tr>
+<tr><td>Forensic software</td><td>Autopsy, The Sleuth Kit, FTK Imager (optional acquisition practice), sha256sum</td></tr>
+<tr><td>Evidence dataset</td><td>Recommended: NIST CFReDS <em>Data Leakage Case</em> (simulated intellectual-property theft; fictional names). Listed on the CFReDS archive at cfreds-archive.nist.gov, with downloadable E01 images (for example <code>cfreds_2015_data_leakage_pc.E01</code> to <code>.E04</code> and removable-media images <code>rm#1</code> to <code>rm#3</code>) and published SHA-1 hashes. Large, complex image; free space needed is <strong>PENDING</strong> (check file sizes on the download page). <strong>Terms of use: PENDING</strong>, read the CFReDS portal terms before downloading.</td></tr>
+<tr><td>Storage</td><td>Separate folders for evidence (read-only), working copies and reports; a backup copy of the image</td></tr>
+<tr><td>Security and isolation</td><td>Virtual machine with networking disabled, no real or confidential data, no personal devices, hashes recorded before work</td></tr></table></div>
+<div style="page-break-inside:avoid"><h3>5. Laboratory Architecture</h3>
+<p><strong>Figure 1. Laboratory workflow (proposed design).</strong></p><svg viewBox="0 0 720 470" role="img" aria-labelledby="dt" style="max-width:100%;height:auto"><title id="dt">Laboratory workflow: verify, preserve, mount, examine with Sleuth Kit and Autopsy, cross-check, re-hash and report</title>
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#22d3ee"/></marker></defs>
+<g font-family="Arial,sans-serif" font-size="14" fill="#dbe6f5"><g fill="#101a30" stroke="#22d3ee" stroke-width="1.5">
+<rect x="160" y="10" width="400" height="48" rx="6"/><rect x="160" y="86" width="400" height="48" rx="6"/><rect x="160" y="162" width="400" height="48" rx="6"/>
+<rect x="30" y="250" width="300" height="100" rx="6"/><rect x="390" y="250" width="300" height="100" rx="6"/><rect x="160" y="378" width="400" height="38" rx="6"/><rect x="160" y="436" width="400" height="30" rx="6"/></g>
+<g stroke="#22d3ee" stroke-width="2" fill="none" marker-end="url(#ar)"><path d="M360 58 V86"/><path d="M360 134 V162"/><path d="M300 210 L180 250"/><path d="M420 210 L540 250"/><path d="M180 350 L300 378"/><path d="M540 350 L420 378"/><path d="M360 416 V436"/></g>
+<text x="360" y="30" text-anchor="middle">1 Download E01 set, SHA-1 vs NIST list</text><text x="360" y="48" text-anchor="middle" font-size="12">record SHA-256 (PENDING results)</text>
+<text x="360" y="106" text-anchor="middle">2 Copy to read-only evidence folder</text><text x="360" y="124" text-anchor="middle" font-size="12">chmod 444, hash_before.txt</text>
+<text x="360" y="182" text-anchor="middle">3 Isolated VM, no network</text><text x="360" y="200" text-anchor="middle" font-size="12">ewfmount to /mnt/ewf/ewf1</text>
+<text x="180" y="275" text-anchor="middle" font-weight="bold">4a The Sleuth Kit</text><text x="180" y="297" text-anchor="middle" font-size="12">mmls, fsstat, fls -r / -rd</text><text x="180" y="315" text-anchor="middle" font-size="12">istat, icat, mactime</text>
+<text x="540" y="275" text-anchor="middle" font-weight="bold">4b Autopsy</text><text x="540" y="297" text-anchor="middle" font-size="12">ingest modules, deleted files</text><text x="540" y="315" text-anchor="middle" font-size="12">recent activity, timeline</text>
+<text x="360" y="402" text-anchor="middle">5 Cross-check findings in both tools</text><text x="360" y="456" text-anchor="middle">6 Re-hash image, write report</text></g></svg></div>
+<h3>6. Evidence Description</h3>
+<p><strong>Source:</strong> NIST Computer Forensic Reference Data Sets, Data Leakage Case (<a href="https://cfreds-archive.nist.gov/">cfreds-archive.nist.gov</a>; current portal <a href="https://www.cfreds.nist.gov/">cfreds.nist.gov</a>). NIST describes CFReDS as documented sets of simulated digital evidence. <strong>Format:</strong> EnCase E01 segments. <strong>Published hashes:</strong> SHA-1 values are listed by NIST on the Data Leakage Case hash page, so integrity is checked with SHA-1 against NIST and a SHA-256 is added to your own records. <strong>License and usage conditions: PENDING</strong> (not retrieved; read and record them before use). <strong>Downloaded file names, sizes and your own hashes: PENDING.</strong> NIST also publishes an answer document for the case (leakage-answers.pdf); do not read it until your own analysis is finished. No confidential data is used.</p>
+<h3>7. Laboratory Configuration</h3>
+<pre>mkdir -p ~/case01/{evidence,work,reports}
+cp cfreds_2015_data_leakage_pc.E0* ~/case01/evidence/
+chmod 444 ~/case01/evidence/*
+sha1sum ~/case01/evidence/*.E0*    # compare with the NIST hash page
+sha256sum ~/case01/evidence/*.E0* | tee ~/case01/reports/hash_before.txt
+sudo mkdir -p /mnt/ewf &amp;&amp; sudo ewfmount ~/case01/evidence/cfreds_2015_data_leakage_pc.E01 /mnt/ewf
+fls -V; mmls -V</pre><p><code>ewfmount</code> (libewf tools, present on SIFT; availability on your system PENDING) exposes the E01 set as a raw file <code>/mnt/ewf/ewf1</code>. In the steps below, replace <code>image.dd</code> with <code>/mnt/ewf/ewf1</code>. Autopsy can open E01 files directly.</p>
+<p>Record tool versions and VM settings: PENDING. Create an Autopsy case named Case01 with the image as a data source.</p>
+<h3>8. Step-by-Step Procedures</h3>
+<p><strong>Evidence acquisition (if applicable):</strong> not applicable, the image is provided. Optional practice (PROPOSED): image your own empty test USB with FTK Imager (File, Create Disk Image, raw dd, verify hash), using a write blocker.</p>
+<div class="w"><table><tr><th scope="col">Step</th><th scope="col">Action and command</th><th scope="col">Expected result (general)</th><th scope="col">Actual result</th></tr>
+<tr><td>1</td><td><code>sha1sum</code> of each downloaded segment, compared with the NIST published SHA-1 list; record <code>sha256sum</code> in your notes</td><td>SHA-1 values match the NIST list exactly</td><td>PENDING</td></tr>
+<tr><td>2</td><td><code>mmls image.dd</code></td><td>Partition table with start offsets</td><td>PENDING</td></tr>
+<tr><td>3</td><td><code>fsstat -o OFFSET image.dd</code></td><td>File system type and metadata</td><td>PENDING</td></tr>
+<tr><td>4</td><td><code>fls -r -p -o OFFSET image.dd</code></td><td>Directory listing including deleted entries marked with *</td><td>PENDING</td></tr>
+<tr><td>5</td><td><code>fls -rd -o OFFSET image.dd</code></td><td>Deleted files only</td><td>PENDING</td></tr>
+<tr><td>6</td><td><code>istat -o OFFSET image.dd INODE</code></td><td>Timestamps and attributes of a file of interest</td><td>PENDING</td></tr>
+<tr><td>7</td><td><code>icat -o OFFSET image.dd INODE &gt; work/file.bin</code> then <code>sha256sum</code></td><td>File content recovered; hash recorded</td><td>PENDING</td></tr>
+<tr><td>8</td><td><code>fls -r -m / -o OFFSET image.dd &gt; work/body.txt</code> then <code>mactime -b work/body.txt -d &gt; work/timeline.csv</code></td><td>Chronological file activity</td><td>PENDING</td></tr>
+<tr><td>9</td><td>Autopsy: add data source, run ingest modules (file type identification, extension mismatch, hash lookup, recent activity, keyword search)</td><td>Parsed artifacts, flagged files</td><td>PENDING</td></tr>
+<tr><td>10</td><td>In Autopsy review Deleted Files, Recent Activity (attached devices, recent documents) and Timeline; tag relevant items</td><td>Items that support or refute the hypothesis</td><td>PENDING</td></tr>
+<tr><td>11</td><td>Generate the Autopsy report; re-run <code>sha256sum</code> on the image</td><td>Report file; hash unchanged</td><td>PENDING</td></tr></table></div>
+<h3>Command reference and how to read the output (proposed; outputs PENDING)</h3>
+<div class="w"><table><tr><th scope="col">Command</th><th scope="col">Purpose</th><th scope="col">How to read it</th></tr>
+<tr><td><code>sha1sum</code>, <code>sha256sum</code></td><td>Integrity hash of each evidence file</td><td>Compare SHA-1 with the NIST list; keep SHA-256 as your own record; any difference means the file changed</td></tr>
+<tr><td><code>ewfmount</code></td><td>Expose an E01 set as a raw file</td><td>Look for <code>/mnt/ewf/ewf1</code>; use it as the image path</td></tr>
+<tr><td><code>mmls</code></td><td>Partition layout</td><td>The Start column gives the sector offset used with <code>-o</code></td></tr>
+<tr><td><code>fsstat</code></td><td>File system details</td><td>File system type, cluster size, volume information</td></tr>
+<tr><td><code>fls -r -p</code> / <code>-rd</code></td><td>List files recursively with paths / list deleted entries</td><td>Entries marked <code>*</code> are deleted; the number is the metadata (MFT) address</td></tr>
+<tr><td><code>istat</code></td><td>Metadata of one entry</td><td>Modified, Accessed, Changed and Created times; on NTFS both $STANDARD_INFORMATION and $FILE_NAME times appear</td></tr>
+<tr><td><code>icat</code></td><td>Extract file content by metadata address</td><td>Hash the output file so extraction is verifiable</td></tr>
+<tr><td><code>fls -m</code> then <code>mactime -b -d</code></td><td>Body file, then CSV timeline</td><td>Sorted file activity; look for bursts of access to relevant folders</td></tr></table></div>
+<h3>Timestamp interpretation guide</h3>
+<div class="w"><table><tr><th scope="col">Timestamp</th><th scope="col">Meaning on NTFS</th><th scope="col">Caution</th></tr><tr><td>Modified (M)</td><td>Content last changed</td><td>A copy can keep the original M time</td></tr><tr><td>Accessed (A)</td><td>Last access</td><td>May be updated or disabled by the OS; weak evidence alone</td></tr><tr><td>Changed (C)</td><td>Metadata record last changed</td><td>Often later than M after a move or rename</td></tr><tr><td>Born/Created (B)</td><td>Entry created on this volume</td><td>A copy to a new volume usually gets a new B time</td></tr></table></div>
+<h3>Hypotheses to test with the evidence (author's design)</h3>
+<div class="w"><table><tr><th scope="col">Hypothesis</th><th scope="col">Would support it</th><th scope="col">Would refute or weaken it</th></tr><tr><td>HA: confidential files were copied to a removable device</td><td>Removable device attached shortly before the files were accessed; file access times clustered around that time; shortcut or recent-document entries for the files</td><td>No device artifacts; no access to the files in the relevant period</td></tr><tr><td>HB: files were deleted to hide activity</td><td>Deleted entries of relevant files with recoverable content; deletion near the device activity</td><td>Files intact; deletions unrelated to the case</td></tr><tr><td>HC: no copying occurred</td><td>No evidence of access or devices; alternative explanation for the timestamps</td><td>Any positive device or access artifact</td></tr></table></div>
+<h3>Findings worksheet template (all PENDING)</h3>
+<div class="w"><table><tr><th scope="col">Finding ID</th><th scope="col">Artifact and location</th><th scope="col">Timestamp</th><th scope="col">Tool and version</th><th scope="col">Supports / refutes / inconclusive</th></tr><tr><td>F-01</td><td>PENDING</td><td>PENDING</td><td>PENDING</td><td>PENDING</td></tr><tr><td>F-02</td><td>PENDING</td><td>PENDING</td><td>PENDING</td><td>PENDING</td></tr></table></div>
+<h3>9. Results and Technical Analysis</h3>
+<p>Forensic examination results: <strong>Not Available</strong> until the lab is executed. Interpretation guidance: a file system timestamp records file-system events and can be changed by copying or moving; a deleted entry whose name remains proves it existed, not who deleted it or why; a device artifact shows a device was attached, not that files were copied. Each finding is stated as supports, refutes or inconclusive for the hypothesis.</p>
+<p><strong>Expected results:</strong> after your analysis, compare your findings with NIST's published answer document for the case. Differences (missed or extra items) are recorded in the verification table, with the reason. Do not copy answers into the report.</p>
+<h3>10. Verification Procedures</h3>
+<ul><li>Hash of the image identical before and after examination.</li><li>Cross-check key findings in two tools (The Sleuth Kit and Autopsy).</li><li>Compare actual with expected results in the table above and explain differences.</li><li>Peer testing (handbook Task 6): <strong>PENDING, not done.</strong> Proposed procedure: another student follows only this manual and records steps completed, problems, missing instructions and result differences; the manual is then revised.</li></ul>
+<h3>11. Troubleshooting</h3>
+<div class="w"><table><tr><th scope="col">Problem</th><th scope="col">Likely cause and action</th></tr>
+<tr><td>mmls shows no partition table</td><td>Image may be a single partition; run fsstat without an offset</td></tr>
+<tr><td>Wrong offset error</td><td>Offset must be in sectors from mmls output</td></tr>
+<tr><td>Hash mismatch</td><td>Incomplete copy or modification; recopy from the source and stop work on the altered file</td></tr>
+<tr><td>Autopsy ingest is slow</td><td>Disable heavy modules first, allocate more RAM</td></tr>
+<tr><td>Permission denied</td><td>Evidence is read-only by design; work only on copies in work/</td></tr></table></div>
+<h3>12. Conclusion</h3>
+<p>This manual defines a reproducible disk and file system forensics laboratory. Conclusions about the case are PENDING until the lab is executed.</p>
+<h3>13. References</h3>
+<ul><li>Autopsy: <a href="https://www.autopsy.com/">autopsy.com</a></li><li>The Sleuth Kit: <a href="https://www.sleuthkit.org/">sleuthkit.org</a></li><li>SANS SIFT Workstation: <a href="https://www.sans.org/tools/sift-workstation/">sans.org/tools/sift-workstation</a></li><li>NIST CFReDS Data Leakage Case: <a href="https://cfreds-archive.nist.gov/">cfreds-archive.nist.gov</a>; hash list: <a href="https://cfreds-archive.nist.gov/data_leakage_case/hash_values.html">cfreds-archive.nist.gov/data_leakage_case/hash_values.html</a>; answer document: <a href="https://cfreds-archive.nist.gov/data_leakage_case/leakage-answers.pdf">leakage-answers.pdf</a> (open only after your analysis)</li></ul>
+<h3>14. Appendices</h3>
+<ul><li>Screenshots to capture (all PENDING, none exist yet): see the table below.</li><li>Command log: PENDING (paste real terminal output).</li><li>Short demonstration video: PENDING.</li><li>Peer testing form: tester name, steps completed, problems, missing instructions, differences, suggested revisions (all PENDING).</li></ul>
+<div class="w"><table><tr><th scope="col">ID</th><th scope="col">Capture exactly this</th><th scope="col">Suggested file name</th></tr>
+<tr><td>SC-1</td><td>Terminal showing sha1sum output next to the NIST hash page for the same file</td><td>sc1_hash_match.png</td></tr>
+<tr><td>SC-2</td><td>Output of <code>ls -l ~/case01/evidence</code> showing read-only permissions</td><td>sc2_readonly.png</td></tr>
+<tr><td>SC-3</td><td><code>mmls</code> output</td><td>sc3_mmls.png</td></tr>
+<tr><td>SC-4</td><td><code>fsstat</code> output</td><td>sc4_fsstat.png</td></tr>
+<tr><td>SC-5</td><td><code>fls -rd</code> output showing deleted entries</td><td>sc5_deleted.png</td></tr>
+<tr><td>SC-6</td><td><code>istat</code> output of one file of interest with its timestamps</td><td>sc6_istat.png</td></tr>
+<tr><td>SC-7</td><td>First rows of <code>timeline.csv</code></td><td>sc7_timeline.png</td></tr>
+<tr><td>SC-8</td><td>Autopsy case creation and ingest module selection</td><td>sc8_autopsy_ingest.png</td></tr>
+<tr><td>SC-9</td><td>Autopsy results tree with Deleted Files and Recent Activity expanded</td><td>sc9_autopsy_results.png</td></tr>
+<tr><td>SC-10</td><td>Final sha256sum matching hash_before.txt</td><td>sc10_hash_after.png</td></tr></table></div>
+<h3>Peer-testing template (all fields PENDING)</h3>
+<div class="w"><table><tr><th scope="col">Field</th><th scope="col">Entry</th></tr><tr><td>Tester name</td><td>PENDING</td></tr><tr><td>Steps completed without help</td><td>PENDING</td></tr><tr><td>Technical problems</td><td>PENDING</td></tr><tr><td>Missing instructions</td><td>PENDING</td></tr><tr><td>Differences between expected and actual results</td><td>PENDING</td></tr><tr><td>Revisions made to this manual</td><td>PENDING</td></tr></table></div>
+<h3>Demonstration video script (about 3 minutes; to be recorded by the student: PENDING)</h3>
+<ol><li>0:00 Introduce yourself, the course and the lab title (15 s).</li><li>0:15 State the scenario and the hypothesis being tested (20 s).</li><li>0:35 Show the read-only evidence folder and the hash comparison with the NIST list (25 s).</li><li>1:00 Run <code>mmls</code>, <code>fsstat</code> and <code>fls -rd</code>; say what each output tells you (45 s).</li><li>1:45 Show one <code>istat</code> result and the first rows of the timeline (30 s).</li><li>2:15 Show the Autopsy results tree and one tagged item (25 s).</li><li>2:40 Re-hash the image and state one finding as supports, refutes or inconclusive (20 s).</li></ol>
+<p>Record only your own screen, with no personal data visible. Do not show results you did not obtain.</p>
+<h3>Rubric mapping</h3>
+<div class="w"><table><tr><th scope="col">Criterion (marks)</th><th scope="col">Section</th><th scope="col">Status</th></tr><tr><td>Laboratory scenario and objective (10)</td><td>1 to 3</td><td>Completed</td></tr><tr><td>Selection of tools and resources (15)</td><td>4</td><td>Completed</td></tr><tr><td>Laboratory environment design (15)</td><td>4 to 7</td><td>Completed</td></tr><tr><td>Technical procedure development (25)</td><td>8</td><td>Completed</td></tr><tr><td>Practical implementation (15)</td><td>8 to 9, appendices</td><td>PENDING execution</td></tr><tr><td>Verification and troubleshooting (10)</td><td>10 to 11</td><td>Completed; results PENDING</td></tr><tr><td>Documentation and presentation (10)</td><td>Whole page</td><td>Demo PENDING</td></tr></table></div>
+</section>
+<div class="pn"><a href="activity1.html">← Activity 1</a><a href="activity3.html">Activity 3 →</a></div></main><footer>Prepared by Rawan Osama Elalfy · Digital Forensics · Faculty of Artificial Intelligence, Cybersecurity Department</footer></body></html>
